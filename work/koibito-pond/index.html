@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koibito Pond — Case Study</title>
+<meta name="description" content="A concept homepage where one koi is the navigation. Wireframe, decisions and a playable prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="icon" href="/assets/images/brand/logo.png">
+<link rel="stylesheet" href="/assets/css/case-koibito-pond.css">
+</head>
+<body>
+<header class="site-header"><div class="container navbar"><a class="identity" href="/"><img src="/assets/images/brand/logo.png" alt="Shrinkhla Shrivastava logo"><span>Shrinkhla Shrivastava</span></a><nav class="nav"><a href="/#work">Work</a><a href="/about/">About</a><a href="/assets/resume.pdf" target="_blank" rel="noopener">Resume ↗</a></nav></div></header>
+<main>
+<section class="hero"><div class="c">
+  <p class="eb">Concept project, web and interaction design</p>
+  <h1>Koibito Pond: a homepage where <em>one fish shows you around</em></h1>
+  <p class="lede">Koibito Pond is an invented small game studio. I designed its homepage as a garden pond, and gave the job of the navigation menu to a koi called Bito. Pick a place, and Bito swims there and takes you with it.</p>
+  <div class="meta"><div><small>Role</small><b>Solo: concept, UX, visual and interaction design</b></div><div><small>Type</small><b>Self-initiated concept, no client</b></div><div><small>Made with</small><b>Lo-fi wireframes, Three.js, Claude for prototyping</b></div><div><small>Status</small><b>Playable prototype, not yet user tested</b></div></div>
+  <figure><div class="fr" id="stage"><picture><source media="(max-width:640px)" srcset="/assets/images/koibito-pond/phone-pond.webp"><img src="/assets/images/koibito-pond/pond-greeting.webp" width="1800" height="1125" alt="The Koibito Pond homepage: a 3D pond with a bridge, lantern, lily pads and stepping stones, each with a label, and a white koi with a heart on its back asking where to go"></picture><button class="btn k" id="play" type="button">Play the pond</button></div>
+  <figcaption><b>The real prototype runs here.</b> Pick a sign to follow Bito, or tap the water to feed the other koi.</figcaption></figure>
+</div></section>
+
+<section><div class="c">
+  <div class="head"><div><p class="eb">The brief I set myself</p><h2>Play should help you find things, not hide them</h2></div><div class="copy"><p>A game studio’s homepage should feel like a game. The risk is that the playful part becomes a puzzle: lovely to poke at, hard to get through when you only want the contact page.</p><p>So I looked for one idea that could be the fun part and the useful part at the same time.</p></div></div>
+  <ul class="goals"><li><h3>Playful in the first second</h3><p>The pond fills the first screen. No headline competes with it.</p></li><li><h3>Never the only way through</h3><p>Everything in the pond can also be reached from a plain menu.</p></li><li><h3>Kind to every visitor</h3><p>It works on a phone, with a keyboard, with less motion and without 3D.</p></li></ul>
+</div></section>
+
+<section class="lav"><div class="c">
+  <div class="head"><div><p class="eb">Low-fidelity wireframe</p><h2>The pond in grey</h2></div><div class="copy"><p>A low-fidelity wireframe of the pond, redrawn from my earlier one with the new name and the guide fish.</p></div></div>
+  <div class="wire"><figure><div class="fr"><img src="/assets/images/koibito-pond/wireframe-pond.webp" width="1440" height="900" alt="Grey wireframe of the pond first screen with numbered notes" loading="lazy"></div><figcaption>First screen, desktop.</figcaption></figure><figure><div class="fr"><img src="/assets/images/koibito-pond/wireframe-phone.webp" width="780" height="1688" alt="Grey wireframe of the pond on a phone, turned upright" loading="lazy"></div><figcaption>On a phone the pond turns upright.</figcaption></figure></div>
+  <ol class="pins"><li><i>1</i><div><b>One guide.</b> Bito is bigger than the other koi and the only one that talks.</div></li><li><i>2</i><div><b>Landmarks are destinations.</b> Signs stand on things that don’t move, so they are easy to tap.</div></li><li><i>3</i><div><b>A visible path.</b> Dots on the water show where Bito is heading.</div></li><li><i>4</i><div><b>An ordinary menu.</b> Same four places, no swimming.</div></li><li><i>5</i><div><b>The stream.</b> Below the pond, Bito swims in a slim side channel that shows where you are. It appears in the full wireframe.</div></li></ol>
+  <details><summary>See the full desktop wireframe</summary><img class="fr" src="/assets/images/koibito-pond/wireframe-desktop.webp" width="1440" height="3609" alt="Full-length desktop wireframe: pond, studio intro, games, about, notes and say hello, with the stream on the right" loading="lazy"></details>
+</div></section>
+
+<section class="green"><div class="c">
+  <div class="head"><div><p class="eb">How it works</p><h2>Ask, follow, arrive</h2></div><div class="copy"><p>Bito follows the same pattern wherever you send it, so visitors only learn it once.</p></div></div>
+  <ol class="steps">
+    <li class="step"><div><h3>Bito says hello</h3><div class="copy"><p>Four signs stand in the pond: games over the bridge, the studio by the lantern, notes on the lily pads, contact across the stones.</p><p>If nobody chooses for a while, Bito swims towards a place you haven’t seen and suggests it.</p></div></div><figure class="fr"><img src="/assets/images/koibito-pond/pond-greeting.webp" width="1800" height="1125" alt="Bito in the middle of the pond with a speech bubble: Hi, I’m Bito. Where shall we go?" loading="lazy"></figure></li>
+    <li class="step"><div><h3>You pick, Bito leads</h3><div class="copy"><p>The sign lights up, a dotted path appears and Bito swims it. The trip takes <b>1.6 seconds at most</b>, however far away the sign is, because a charming wait is still a wait.</p></div></div><figure class="fr"><img src="/assets/images/koibito-pond/bito-leading.webp" width="1800" height="1125" alt="Bito swimming along a dotted path towards the bridge, with the Games sign highlighted" loading="lazy"></figure></li>
+    <li class="step"><div><h3>The page follows</h3><div class="copy"><p>When Bito arrives, the page moves to that section. Each heading repeats the landmark, “Over the bridge: our games”, so the pond and the page feel like one place.</p></div></div><figure class="fr"><img src="/assets/images/koibito-pond/games-section.webp" width="1800" height="1125" alt="The games section with four illustrated game cards and Bito in the side stream" loading="lazy"></figure></li>
+    <li class="step"><div><h3>Bito stays with you</h3><div class="copy"><p>Below the pond, Bito swims down a small stream at the edge of the screen as you scroll. It shows where you are, and each stop is a link. Scroll back up and the signs you’ve visited carry a heart.</p></div></div><figure class="fr"><img src="/assets/images/koibito-pond/about-section.webp" width="1800" height="1125" alt="The about section in deep teal, with Bito at the About stop in the stream" loading="lazy"></figure></li>
+  </ol>
+</div></section>
+
+<section><div class="c"><div class="split">
+  <div><p class="eb">Phone</p><h2>The same pond, turned upright</h2><div class="copy" style="margin-top:18px"><p>Shrinking a wide pond onto a phone would make everything tiny. Instead the whole garden rotates, so the pond fills the tall screen and the signs stay easy to tap.</p><p>The stream moves to the bottom, within reach of a thumb, and its stops become written links.</p></div></div>
+  <div class="phones"><img class="fr" src="/assets/images/koibito-pond/phone-pond.webp" width="780" height="1688" alt="The upright pond on a phone" loading="lazy"><img class="fr" src="/assets/images/koibito-pond/phone-games.webp" width="780" height="1688" alt="The games section on a phone with the stream as a bottom bar" loading="lazy"></div>
+</div></div></section>
+
+<section class="pink"><div class="c">
+  <div class="head"><div><p class="eb">Access and fallbacks</p><h2>The fish is optional</h2></div><div class="copy"><p>If the pond were the only way in, it would shut people out. Each case below is built into the prototype.</p></div></div>
+  <div class="split" style="align-items:start"><ul class="acc"><li><b>In a hurry</b><p>The menu goes straight to a section, with no swimming.</p></li><li><b>Keyboard</b><p>Signs are real buttons with a visible focus ring. Bito turns to look at the one in focus.</p></li><li><b>Less motion</b><p>No petals or camera drift, slower fish, and signs jump straight to their section.</p></li><li><b>No 3D</b><p>A flat drawing of the pond appears with the same four signs.</p></li><li><b>Battery</b><p>The pond stops drawing when you scroll past it or switch tabs.</p></li></ul>
+  <figure><img class="fr" src="/assets/images/koibito-pond/flat-fallback.webp" width="1440" height="900" alt="A flat illustrated pond with the same signs, shown when 3D is not available" loading="lazy"><figcaption><b>The flat pond.</b> Shown on devices that can’t draw 3D.</figcaption></figure></div>
+</div></section>
+
+<section><div class="c">
+  <div class="head"><div><p class="eb">Look and character</p><h2>A sweetheart, with koi in the name</h2></div><div class="copy"><p><b>Koibito</b> means sweetheart in Japanese and starts with koi. That gave Bito a heart on its back, which also makes it easy to spot among the other fish.</p><p>The colours come from the garden: bridge, blossom, water, and a plum ink for the words. Tap the water and the other koi swim over for a snack. It does nothing useful, and I kept it on purpose.</p></div></div>
+  <div class="sw"><div style="background:#F0683C">Bridge<small>#F0683C</small></div><div style="background:#FFD3DC">Blossom<small>#FFD3DC</small></div><div style="background:#62C7D4">Stream<small>#62C7D4</small></div><div style="background:#0F6674;color:#fff">Deep water<small>#0F6674</small></div><div style="background:#35203B;color:#fff">Plum ink<small>#35203B</small></div></div>
+  <figure style="margin-top:24px"><img class="fr" src="/assets/images/koibito-pond/feeding-koi.webp" width="1800" height="1125" alt="Koi gathering around food dropped in the pond while Bito watches" loading="lazy"><figcaption><b>Snack time.</b> Tapping the water calls the nearest five koi.</figcaption></figure>
+</div></section>
+
+<section class="lav"><div class="c"><div class="split" style="align-items:start">
+  <div><p class="eb">What I don’t know yet</p><h2>The next step is watching people use it</h2><div class="copy" style="margin-top:18px"><p>This is a concept, so I have opinions about what works and no evidence yet. These are the questions I’d take into a first round of testing.</p></div></div>
+  <ul class="acc"><li><b>Do they get it?</b><p>Without help, do people understand that the signs are places and the fish will take them there?</p></li><li><b>Fish or menu?</b><p>Which do people use first, and does that change on a second visit?</p></li><li><b>Is it still fun?</b><p>At which trip does 1.6 seconds start to feel long?</p></li><li><b>Does it run well?</b><p>How smooth is the pond on a mid-range Android phone?</p></li></ul>
+</div></div></section>
+<section><div class="c"><h2>Thank you for swimming along.</h2><div class="end-actions"><button class="btn k" type="button" id="again">Play the pond</button><a class="btn" href="/#work">More case studies</a></div><p class="concept-note">Koibito Pond, its games and its notes are invented for this project.</p></div></section>
+</main>
+<footer class="footer-wrap"><div class="container"><div class="footer-panel"><div><div class="eyebrow">Let’s connect</div><h2 class="footer-title">Good products need both<br><span class="serif accent-text">clarity and care.</span></h2><p class="copy">Open to product design opportunities, thoughtful collaborations and conversations about complex digital products.</p><div class="actions"><a class="btn primary" href="mailto:shrinkhla.shri@gmail.com">Email me ↗</a><a class="btn" href="/assets/resume.pdf" target="_blank" rel="noopener">Resume ↗</a></div></div><div class="footer-right"><img src="/assets/images/brand/logo.png" alt="Personal logo"><div class="footer-links"><a href="/">Home</a><a href="/#work">Work</a><a href="/about/">About</a><a href="https://www.linkedin.com/in/shrinkhlashrivastava/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div></div><div class="footer-bottom"><span>© <span data-year></span> Shrinkhla Shrivastava</span><span>Designed with curiosity. Built with intention.</span></div></div></footer>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/koibito-pond.js"></script>
+</body>
+</html>

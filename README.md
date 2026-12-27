@@ -13,8 +13,10 @@ assets/
   css/site.css                 Shared stylesheet for home, about and the short case studies
   css/case-angelpbx.css        Page-scoped styles for the Smart IVR deep dive
   css/case-savor.css           Page-scoped styles for the SAVOR case study
+  css/case-koibito-pond.css    Page-scoped styles for the Koibito Pond case study
   js/site.js                   Shared behaviour (footer year, testimonial carousel)
   js/lightbox.js               Click-to-enlarge for case study evidence images
+  js/koibito-pond.js           Loads the playable pond into its case study
   images/brand/                Logo, avatar, portrait
   images/<project-slug>/       Case study imagery, one folder per project
   resume.pdf                   Linked from the header and footer of every page
@@ -41,6 +43,7 @@ assets/
 | --- | --- | --- |
 | AngelPBX — Smart IVR | `/work/angelpbx/` | Live |
 | SAVOR Hospitality | `/work/savor/` | Live |
+| Koibito Pond (concept) | `/work/koibito-pond/` | Live; prototype at `/work/koibito-pond/pond.html` |
 | Dealer Operations Platform | `/work/dealer-platform/` | Coming soon (card disabled on home) |
 
 ## Local preview
