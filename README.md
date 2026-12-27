@@ -12,6 +12,7 @@ work/<project-slug>/index.html One case study per folder; the folder name is the
 assets/
   css/site.css                 Shared stylesheet for home, about and the short case studies
   css/case-angelpbx.css        Page-scoped styles for the Smart IVR deep dive
+  css/case-savor.css           Page-scoped styles for the SAVOR case study
   js/site.js                   Shared behaviour (footer year, testimonial carousel)
   js/lightbox.js               Click-to-enlarge for case study evidence images
   images/brand/                Logo, avatar, portrait
@@ -25,7 +26,7 @@ assets/
 - **Paths** are absolute from the site root (`/assets/...`) so a page can move
   between folders without rewriting its references.
 - **Names** are lowercase kebab-case and describe content, not export order:
-  `discovery-and-reservation.webp`, not `3844.png`.
+  `homepage-before.webp`, not `3844.png`.
 - **Project slugs** match across `work/`, `assets/images/` and the home page card,
   so one project's files stay together. Slugs are public URLs — renaming one breaks
   shared links.
