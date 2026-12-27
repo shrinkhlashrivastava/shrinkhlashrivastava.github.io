@@ -25,7 +25,7 @@ assets/
 - **Paths** are absolute from the site root (`/assets/...`) so a page can move
   between folders without rewriting its references.
 - **Names** are lowercase kebab-case and describe content, not export order:
-  `discovery-and-reservation.png`, not `3844.png`.
+  `discovery-and-reservation.webp`, not `3844.png`.
 - **Project slugs** match across `work/`, `assets/images/` and the home page card,
   so one project's files stay together. Slugs are public URLs — renaming one breaks
   shared links.
