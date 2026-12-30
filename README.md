@@ -6,16 +6,21 @@ no build step, served directly by GitHub Pages from the `main` branch.
 ## Structure
 
 ```
-index.html                     Home: hero, selected work, about preview, recommendations
-about/index.html               About, experience snapshot, testimonials
+index.html                     Home: window scene, projects, experience, notes, about, contact
+about/index.html               About, experience, education and certificates
 work/<project-slug>/index.html One case study per folder; the folder name is the public URL
 assets/
-  css/site.css                 Shared stylesheet for home, about and the short case studies
-  css/case-angelpbx.css        Page-scoped styles for the Smart IVR deep dive
-  css/case-savor.css           Page-scoped styles for the SAVOR case study
-  js/site.js                   Shared behaviour (footer year, testimonial carousel)
+  css/home.css                 Homepage header, contact card, footer and colours, shared by the inner pages
+  css/inner.css                The homepage look on the inner pages; loads last
+  css/case-<slug>.css          Layout for one page: about, savor, angelpbx
+  css/site.css                 Older stylesheet, used only by work/dealer-platform/
+  js/inner.js                  Light/dark switch, menus and copy-email button on the inner pages
+  js/sunflower.js              Sunflower cursor and its click effect, on every page
   js/lightbox.js               Click-to-enlarge for case study evidence images
-  images/brand/                Logo, avatar, portrait
+  js/site.js                   Older script, used only by work/dealer-platform/
+  js/home/                     The homepage's window scene
+  images/home/                 Homepage images
+  images/brand/                Logo, portrait
   images/<project-slug>/       Case study imagery, one folder per project
   resume.pdf                   Linked from the header and footer of every page
 .nojekyll                      Serve files as-is; skip Jekyll processing
@@ -30,8 +35,10 @@ assets/
 - **Project slugs** match across `work/`, `assets/images/` and the home page card,
   so one project's files stay together. Slugs are public URLs — renaming one breaks
   shared links.
-- **Styles** live in `assets/css/`. Anything used by more than one page belongs in
-  `site.css`; a long-form page with its own layout gets `case-<slug>.css`.
+- **Styles** live in `assets/css/`. The homepage keeps its styles in `index.html`.
+  Inner pages load `case-<slug>.css`, then `home.css`, then `inner.css`.
+- **Light and dark** follow the device until a visitor picks one. The choice is saved
+  as `shri-theme` and set as `data-mode` on the root element.
 - **Images** carry `width`, `height` and descriptive `alt`; anything below the fold
   also carries `loading="lazy"`.
 
@@ -41,7 +48,7 @@ assets/
 | --- | --- | --- |
 | AngelPBX — Smart IVR | `/work/angelpbx/` | Live |
 | SAVOR Hospitality | `/work/savor/` | Live |
-| Dealer Operations Platform | `/work/dealer-platform/` | Coming soon (card disabled on home) |
+| Dealer Operations Platform | `/work/dealer-platform/` | Coming soon |
 
 ## Local preview
 
