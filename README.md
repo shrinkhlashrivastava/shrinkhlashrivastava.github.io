@@ -20,7 +20,7 @@ assets/
   js/site.js                   Older script, used only by work/dealer-platform/
   js/home/                     The homepage's window scene
   images/home/                 Homepage images
-  images/brand/                Logo, avatar, portrait
+  images/brand/                Logo, portrait
   images/<project-slug>/       Case study imagery, one folder per project
   resume.pdf                   Linked from the header and footer of every page
 .nojekyll                      Serve files as-is; skip Jekyll processing
