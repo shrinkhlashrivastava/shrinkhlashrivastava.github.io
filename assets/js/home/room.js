@@ -1,5 +1,11 @@
 // The living window. We look in from outside at a desk, one floor up, with bushes around. Every surface is drawn by code: no image files.
-{
+// A still picture of the same window shows first. The moving one is prepared after the page has loaded, in small steps, and fades in when it is ready.
+{const d=document.documentElement;let on=!matchMedia('(prefers-reduced-motion:reduce)').matches;try{const s=localStorage.getItem('shri-move');if(s)on=s==='on'}catch{}d.dataset.move=on?'on':'off';
+ // the pause button already works while the moving window is being prepared
+ const b=document.querySelector('#pause'),say=()=>{b.querySelector('.tx').textContent=on?'Pause':'Play';b.setAttribute('aria-label',on?'Pause movement':'Play movement');b.classList.toggle('off',!on)};if(b){say();b.onclick=()=>{on=!on;d.dataset.move=on?'on':'off';try{localStorage.setItem('shri-move',on?'on':'off')}catch{}say();dispatchEvent(new Event('shri-move'))}}}
+// the pet photos start loading right away
+const PH=Array.from({length:5},(_,i)=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.src=`/assets/images/home/pet${i+1}.webp`}));
+const boot=async()=>{const rest=()=>new Promise(k=>setTimeout(k,0));
 const T=window.THREE, hero=document.querySelector('.hero'), stage=hero.querySelector('.stage'), cv=hero.querySelector('canvas'),
   av=stage.querySelector('.av'), mail=hero.querySelector('.wrap>.btn'), pauseB=document.querySelector('#pause'), gustB=document.querySelector('#gust');
 const CFG={gap:5000, small:1700, big:3600, bigEvery:3, near:170};   // milliseconds, gusts, pixels
@@ -8,7 +14,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), ease=t=>t*t*(3-2*t);
 
 const A=window.ShriAvatar; A.mount(av,{theme:night()?'night':'day'});   // the drawn avatar, from avatar.js
 let ren=null; try{ren=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch{}
-if(ren)hero.classList.add('live');                       // without WebGL the still drawing stays
+if(!ren)return;                                           // without WebGL the still picture stays
+await rest();
 
 // ---------- the room ----------
 let babies=[],me={x:0,y:-2.2,z:0,w:3.4},bush=[],flies,ivy,steam,cup,fog,lap,scene,cam,room,lights={},petals,openW=0;
@@ -21,14 +28,14 @@ const grain=(data,seed)=>(x,w,h)=>{x.fillStyle=data?'#999':'#f4e6d4';x.fillRect(
 const speck=(n,lo,hi,sz)=>(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<n;i++){const v=lo+rnd(i)*(hi-lo);x.fillStyle=`rgba(${v},${v},${v},.22)`;const a=rnd(i+.3)*w,b=rnd(i+.7)*h,q=sz*(.4+rnd(i+.5));for(const[dx,dy]of[[0,0],[w,0],[-w,0],[0,h],[0,-h]]){x.beginPath();x.ellipse(a+dx,b+dy,q*1.6,q*.7,rnd(i+.2)*3,0,7);x.fill()}}};
 const glowT=ren&&tex(128,128,(x,w)=>{const g=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);[[0,1],[.08,.75],[.22,.32],[.5,.09],[1,0]].forEach(([a,b])=>g.addColorStop(a,`rgba(255,255,255,${b})`));x.fillStyle=g;x.fillRect(0,0,w,w)});
 const puffT=ren&&tex(128,128,(x,w)=>{for(let i=0;i<26;i++){const a=i*2.4,d=rnd(i)*26,q=14+rnd(i+4)*20,cx=w/2+Math.cos(a)*d,cy=w/2+Math.sin(a)*d,g=x.createRadialGradient(cx,cy,0,cx,cy,q);g.addColorStop(0,'rgba(255,255,255,.13)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)}});
-const PL=ren&&window.ShriPlants(T,rnd), V=(x,y,z)=>new T.Vector3(x,y,z);
-const TX=ren&&{brush:tex(256,256,(x,w,h)=>{x.fillStyle='#b4b4b4';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=rnd(i)>.5?'rgba(255,255,255,.10)':'rgba(60,60,60,.10)';x.fillRect(rnd(i+3)*w-60,rnd(i+9)*h,60+rnd(i+5)*180,1)}},{data:1}),
+await rest();const PL=ren&&window.ShriPlants(T,rnd), V=(x,y,z)=>new T.Vector3(x,y,z);
+await rest();const TX=ren&&{brush:tex(256,256,(x,w,h)=>{x.fillStyle='#b4b4b4';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=rnd(i)>.5?'rgba(255,255,255,.10)':'rgba(60,60,60,.10)';x.fillRect(rnd(i+3)*w-60,rnd(i+9)*h,60+rnd(i+5)*180,1)}},{data:1}),
  glaze:tex(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'#cdb79c');g.addColorStop(.2,'#d9c6ad');g.addColorStop(.27,'#f3e9da');g.addColorStop(.86,'#fbf5ea');g.addColorStop(1,'#d8b99a');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<520;i++){const s=rnd(i+2)**3*2.6+.4;x.fillStyle=`rgba(${rnd(i)>.6?'92,64,44':'150,112,82'},${.25+rnd(i+7)*.5})`;x.beginPath();x.ellipse(rnd(i+11)*w,rnd(i+17)*h,s,s*.8,rnd(i)*3,0,7);x.fill()}}),
  glazeR:tex(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'#f2f2f2');g.addColorStop(.22,'#e0e0e0');g.addColorStop(.28,'#585858');g.addColorStop(1,'#4a4a4a');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<420;i++){x.fillStyle=`rgba(${rnd(i)>.5?'255,255,255':'0,0,0'},.09)`;x.beginPath();x.ellipse(rnd(i+1)*w,rnd(i+2)*h,4+rnd(i+3)*22,1+rnd(i+4)*3,0,0,7);x.fill()}},{data:1}),
  crema:tex(256,256,(x,w)=>{const c=w/2,g=x.createRadialGradient(c,c,10,c,c,c);g.addColorStop(0,'#3a1f12');g.addColorStop(.72,'#44260f');g.addColorStop(.88,'#8a5426');g.addColorStop(1,'#b98046');x.fillStyle=g;x.fillRect(0,0,w,w);for(let i=0;i<90;i++){const a=rnd(i)*6.3,d=c*(.72+rnd(i+4)*.26),s=1+rnd(i+8)*3.5;x.strokeStyle='rgba(222,176,120,.55)';x.fillStyle='rgba(120,72,34,.5)';x.beginPath();x.arc(c+Math.cos(a)*d,c+Math.sin(a)*d,s,0,7);x.fill();x.stroke()}}),
  woodH:tex(1024,128,grain(0,1)),woodHb:tex(1024,128,grain(1,1),{data:1}),woodV:tex(1024,128,grain(0,2),{turn:1}),woodVb:tex(1024,128,grain(1,2),{data:1,turn:1}),desk:tex(1024,256,(x,w,h)=>{grain(0,5)(x,w,h);x.fillStyle='rgba(90,48,20,.35)';for(const y of [.33,.66])x.fillRect(0,h*y,w,1.5)}),
   plaster:tex(512,512,speck(1500,20,235,16),{data:1,rep:[3,2]}),fine:tex(128,128,speck(900,60,200,1.6),{data:1,rep:[2,2]}),weave:tex(64,64,(x,w,h)=>{x.fillStyle='#777';x.fillRect(0,0,w,h);for(let i=0;i<16;i++)for(let k=0;k<16;k++){x.fillStyle=(i+k)%2?'#aaa':'#444';x.fillRect(i*4,k*4,3,3)}},{data:1,rep:[9,7]})};
-let envT=null;if(ren){const p=new T.PMREMGenerator(ren);envT=p.fromScene(new T.RoomEnvironment(),.04).texture;p.dispose();ren.toneMapping=T.NeutralToneMapping}
+await rest();let envT=null;if(ren){const p=new T.PMREMGenerator(ren);envT=p.fromScene(new T.RoomEnvironment(),.04).texture;p.dispose();ren.toneMapping=T.NeutralToneMapping}
 const glows=[];                                       // soft halos: [sprite, strength at night, strength by day]
 function halo(p,x,y,z,size,color,n,d=0){const m=new T.Sprite(new T.SpriteMaterial({map:glowT,color,blending:T.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));m.position.set(x,y,z);m.scale.setScalar(size);p.add(m);glows.push([m,n,d]);return m}
 const ROOM='#ecb2b8';                                 // blush
@@ -91,7 +98,8 @@ function glow(){if(level>1||!rA)return;VT.uT.value=clock*.001;const pass=(src,ds
   for(const k of night()?[1,2.2,4]:[1,1.6]){pass(rA,rB,k,0);pass(rB,rA,0,k)}
   ren.setRenderTarget(null);quad.material=addM;addM.uniforms.t.value=rA.texture;ren.autoClear=false;ren.render(qs,qc);ren.autoClear=true}
 // the pet photos on the wall
-const PH=[];function photo(i,f){const p=PH[i]||(PH[i]=new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.src=`/assets/images/home/pet${i+1}.webp`}));p.then(m=>{const t=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;f(t);if(!playing)draw()})}
+function photo(i,f){PH[i].then(m=>{const t=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;f(t);if(shown&&!playing)draw()})}
+let shown=false;
 // moonlight: soft beams from a moon that stays out of view, up on the left
 const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM;uniform float uT,uR;
 float h(float p){return fract(sin(p*127.1)*43758.5);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
@@ -228,21 +236,23 @@ let potM=null,brassM=null;
 const fm=ren&&['#e8d25a','#fffbd0'].map(color=>new T.SpriteMaterial({map:glowT,color,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}));
 // ---------- fit the 3D window exactly to its place in the layout ----------
 const FOV=36,ANGLE={low:7,mid:13,high:20};let UP=2.5,tilt='mid',view=null,hw=0,hh=0,px=1;const anchor=ren&&new T.Vector3();
-function fit(){ if(!ren)return; const h=hero.getBoundingClientRect(),s=stage.getBoundingClientRect(),w=s.width<520?4.16:8.56;if(w!==openW)build(w);
+let was='';function fit(){ if(!ren)return; const h=hero.getBoundingClientRect(),s=stage.getBoundingClientRect(),w=s.width<520?4.16:8.56,now=[h.width,h.height,s.left-h.left,s.top-h.top,s.width,s.height,devicePixelRatio].map(v=>v.toFixed(1)).join();if(now===was)return;was=now;if(w!==openW)build(w);
   hw=h.width;hh=h.height;const cx=s.left-h.left+s.width/2,cy=s.top-h.top+s.height*.485,FW=2*Math.max(cx,hw-cx),FH=2*Math.max(cy,hh-cy);
   px=s.width/(w+2.7);cam=new T.PerspectiveCamera(FOV,FW/FH,1,90);view=[FW,FH,FW/2-cx,FH/2-cy];cam.position.z=FH/px/2/Math.tan(FOV*Math.PI/360);{const c=lights.sun.shadow.camera,e=hw/px/2+3;Object.assign(c,{left:-e,right:e,top:9,bottom:-(hh/px)});c.updateProjectionMatrix()}UP=Math.tan(ANGLE[tilt]*Math.PI/180)*cam.position.z;garden(cx,cy,cam.position.z);
-  ren.setPixelRatio(level?[1,1,.75][level]:Math.min(devicePixelRatio,1.75));ren.setSize(hw,hh,false);glowSize();ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;draw();}
+  ren.setPixelRatio(dots());ren.setSize(hw,hh,false);glowSize();ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;if(shown)draw();}
+// Sharpness comes first: phones always get every dot they can show (up to 2 per point), and big screens stay under about 3.6 million dots.
+function dots(){const full=Math.min(devicePixelRatio,hw<700?2:1.75,Math.max(1,Math.sqrt(3.6e6/(hw*hh))));return level>1?Math.min(full,hw<700?1.75:1.25):full}
 
 // ---------- one clock drives everything ----------
 let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches; try{const s=localStorage.getItem('shri-move');if(s)playing=s==='on'}catch{}
 let seen=true,last=0,clock=0,next=2500,count=0,g=null,want=null,wind=0,sway=0,vel=0,look={x:0,y:0},aim={x:0,y:0},ptr={x:-999,y:-999},fly=null,raf=0;
-function draw(){ if(!scene||!cam)return;
+let ready=false,born=1e12;function draw(){ if(!scene||!cam||!ready)return;const arrive=playing&&!still?clamp((performance.now()-born)/1300,0,1):1,up=1-Math.pow(1-arrive,3);bush.forEach(b=>{b.userData.y??=b.position.y;b.position.y=b.userData.y-(1-up)*1.1});if(arrive<1)ren.shadowMap.needsUpdate=true;
   PL.uni.uT.value=clock*.001;PL.uni.uW.value=Math.max(0,sway);cam.position.y=UP;const[a,b,c,d2]=view;cam.setViewOffset(a,b,c-cam.position.x*px,d2+cam.position.y*px,hw,hh);cam.updateMatrixWorld();
   babies.forEach((b,i)=>{b.rotation.z=sway*(.24+i*.05)+Math.sin(clock*.0013+i*2)*.02;b.rotation.x=Math.sin(clock*.0011+i)*.02-Math.abs(sway)*.06});
-  const o=draw.o||(draw.o=new T.Object3D());for(let i=0;i<petals.count;i++){const t=(clock*.00004*(1+(i%5)*.25)+i/petals.count+drift*(.8+(i%4)*.2))%1,k=hw/px/2+1;o.position.set(-k+t*2*k,2.8-((i*1.7)%6)-t*1.2+Math.sin(clock*.001+i)*.18,1+(i%4)*.5);o.rotation.set(clock*.001+i,clock*.0013+i*2,i+clock*.0004);const sc=playing?.17+(i%3)*.05:0;o.scale.setScalar(sc);o.updateMatrix();petals.setMatrixAt(i,o.matrix)}petals.instanceMatrix.needsUpdate=true;
-  if(flies.visible)flies.children.forEach((g,i)=>{const[x,y,z]=g.userData.h,t=clock*.001;g.position.set(x+Math.sin(t*.42+i*2)*.5+Math.sin(t*.9+i)*.12+wind*.5,y+Math.sin(t*.6+i)*.32,z);const p=.35+.65*Math.pow(.5+.5*Math.sin(t*(1.1+(i%4)*.23)+i*1.7),1.6);g.children[0].material.opacity=p*.8;g.children[1].material.opacity=Math.min(1,p*1.25)});
+  const o=draw.o||(draw.o=new T.Object3D());for(let i=0;i<petals.count;i++){const t=(clock*.00004*(1+(i%5)*.25)+i/petals.count+drift*(.8+(i%4)*.2))%1,k=hw/px/2+1;o.position.set(-k+t*2*k,2.8-((i*1.7)%6)-t*1.2+Math.sin(clock*.001+i)*.18,1+(i%4)*.5);o.rotation.set(clock*.001+i,clock*.0013+i*2,i+clock*.0004);const sc=playing&&!still?(.17+(i%3)*.05)*clamp((performance.now()-born-900-i*60)/700,0,1):0;o.scale.setScalar(sc);o.updateMatrix();petals.setMatrixAt(i,o.matrix)}petals.instanceMatrix.needsUpdate=true;
+  if(flies.visible)flies.children.forEach((g,i)=>{const[x,y,z]=g.userData.h,t=clock*.001;g.position.set(x+Math.sin(t*.42+i*2)*.5+Math.sin(t*.9+i)*.12+wind*.5,y+Math.sin(t*.6+i)*.32,z);const p=.35+.65*Math.pow(.5+.5*Math.sin(t*(1.1+(i%4)*.23)+i*1.7),1.6);const s=playing?clamp((performance.now()-born-900-i*80)/900,0,1):1;g.children[0].material.opacity=p*.8*s;g.children[1].material.opacity=Math.min(1,p*1.25)*s});
   VT.uT.value=clock*.001;fogM.uniforms.uW2.value=Math.max(-1,Math.min(1,sway*1.3));
-  if(level<2&&beat++%3===0)ren.shadowMap.needsUpdate=true;   // shadows refresh every third frame
+  if(level<2&&beat++%(level?8:g||Math.abs(sway)>.05?3:6)===0)ren.shadowMap.needsUpdate=true;   // shadows refresh less often when the air is calm
   ren.render(scene,cam);glow();
   // keep the drawn avatar on its spot behind the sill while the view shifts
   anchor.set(me.x,me.y,me.z).project(cam);const s=stage.getBoundingClientRect(),h=hero.getBoundingClientRect(),x=(anchor.x+1)/2*hw+h.left-s.left,y=(1-anchor.y)/2*hh+h.top-s.top;
@@ -266,10 +276,16 @@ function tick(now){raf=0;const dt=Math.min(now-(last||now),200);last=now;if(!pla
   for(let left=dt/1000;left>0;left-=.008){const h=Math.min(left,.008);vel+=((goal-sway)*60-vel*9)*h;sway=clamp(sway+vel*h,-1.5,1.5)}
   drift+=wind*dt*.00016;
   look.x+=(aim.x-look.x)*Math.min(1,dt*.007);look.y+=(aim.y-look.y)*Math.min(1,dt*.007);
-  pace(dt);flight(dt);A.look(aim.x,aim.y);A.tick(dt/1000);if(ren)draw();raf=requestAnimationFrame(tick)}
+  pace(dt);flight(dt);held+=dt;if(held>(level?30:12)){A.look(aim.x,aim.y);A.tick(held/1000);held=0;if(!still)draw()}raf=requestAnimationFrame(tick)}   // at most about 60 pictures a second, 30 on slower devices
+let held=0;
 // if a device can't keep up, draw fewer pixels first, then stop refreshing shadows
-let slow=0,frames=0,level=0;const hold=/[?&]q=0/.test(location.search);function pace(dt){if(!ren||!dt||hold)return;frames++;slow+=dt;if(frames<50&&slow<1500)return;const avg=slow/frames;frames=slow=0;if(avg>30&&level<2){level++;ren.setPixelRatio(level===1?1:.75);ren.setSize(hw,hh,false);if(level>1)tone();}}
-const go=()=>{last=0;if(!raf&&playing&&seen)raf=requestAnimationFrame(tick)};
+// If a device can't keep up, first draw less often, then drop the haze and glow, and only then hold the room still at full quality. The avatar keeps moving.
+// 30 pictures a second is fine: phones do that on low battery.
+let slow=0,frames=0,level=0,still=false;const hold=/[?&]q=0/.test(location.search);
+function pace(dt){if(!ren||!dt||hold||still)return;frames++;slow+=dt;if(slow<900||(frames<24&&slow<2400))return;const avg=slow/frames;frames=slow=0;if(avg<(level>1?55:40))return;
+  if(level<2)level++;else{still=true;level=0}
+  ren.setPixelRatio(dots());ren.setSize(hw,hh,false);ren.shadowMap.needsUpdate=true;tone();draw()}
+const go=()=>{last=0;if(!raf&&playing&&seen&&shown)raf=requestAnimationFrame(tick)};
 addEventListener('pointermove',e=>{ptr={x:e.clientX,y:e.clientY};const r=av.getBoundingClientRect();aim.x=clamp((e.clientX-r.left-r.width*.45)/(innerWidth*.4),-1,1);aim.y=clamp((e.clientY-r.top-r.height*.4)/(innerHeight*.45),-1,1)},{passive:true});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')ptr={x:-999,y:-999}});
 document.addEventListener('pointerleave',()=>{aim={x:0,y:0};ptr={x:-999,y:-999}});
@@ -278,6 +294,15 @@ pauseB.onclick=()=>{playing=!playing;try{localStorage.setItem('shri-move',playin
 if(gustB)gustB.onclick=()=>{if(fly)return;g=null;want='big';forced=true;next=clock};
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;root.classList.toggle('past',!seen);if(!seen)land();go()}).observe(hero);
 new MutationObserver(()=>{tone();draw()}).observe(root,{attributes:true,attributeFilter:['data-mode']});mq.addEventListener('change',()=>{tone();draw()});
-const ro=new ResizeObserver(fit);ro.observe(hero);document.fonts.ready.then(fit);label();A.render();go();
-window.__room={state:()=>({playing,count,level,calls:ren?.info.render.calls,tris:ren?.info.render.triangles,flying:!!fly,gust:!!g,wind,look})};
-}
+// build the scene, let the graphics card get ready in the background, then show it
+await document.fonts.ready;await rest();fit();await rest();
+const warm=(o,c,t)=>{ren.setRenderTarget(t);const p=ren.compileAsync(o,c,o===qs?null:scene);ren.setRenderTarget(null);return p};
+{const jobs=[warm(scene,cam,null)],glowing=[];cam.layers.set(1);scene.traverse(o=>{if(o.material&&o.layers.isEnabled(1))glowing.push(o)});for(const o of glowing)jobs.push(warm(o,cam,rA));cam.layers.set(0);
+ quad.material=blurM;jobs.push(warm(qs,qc,rA));quad.material=addM;jobs.push(warm(qs,qc,null));
+ await Promise.all([...jobs,Promise.race([Promise.all(PH),new Promise(k=>setTimeout(k,2500))])])}
+await rest();ready=true;draw();await rest();shown=true;born=performance.now();A.render();hero.classList.add('live');draw();
+const ro=new ResizeObserver(fit);ro.observe(hero);label();go();
+window.__room={state:()=>({playing,count,level,still,dots:ren?.getPixelRatio(),calls:ren?.info.render.calls,tris:ren?.info.render.triangles,flying:!!fly,gust:!!g,wind,look})};
+};
+const start=()=>window.requestIdleCallback?requestIdleCallback(boot,{timeout:600}):setTimeout(boot,60);
+if(document.readyState==='complete')start();else addEventListener('load',start);

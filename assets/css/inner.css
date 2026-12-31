@@ -102,3 +102,7 @@ main #contact a:not(.btn){color:inherit}
 .walk video{background:var(--trim);padding:12px;border-radius:4px;box-shadow:var(--lift)}
 @media(max-width:640px){.mock{border-width:8px}.walk video{padding:8px}}
 @media(max-width:900px){.findings{grid-template-columns:minmax(0,1fr)}}
+/* About photo: beside the text on tablets, as wide as the text on phones with its sill inside the column */
+@media(min-width:600px) and (max-width:900px){.inner-page .about-hero-grid{grid-template-columns:clamp(200px,32vw,280px) minmax(0,1fr);gap:clamp(32px,6vw,56px)}.inner-page .about-portrait{width:auto;aspect-ratio:3/4}}
+@media(max-width:599px){.inner-page .about-portrait{width:auto;margin-inline:12px;aspect-ratio:1}.inner-page .about-portrait img{object-position:50% 40%}}
+@media(min-width:440px) and (max-width:599px){.inner-page .about-portrait{aspect-ratio:4/3}}
