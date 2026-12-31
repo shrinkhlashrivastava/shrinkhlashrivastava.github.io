@@ -7,7 +7,7 @@ let W=0,H=0,P=[],raf=0,last=0,t=0,sy=scrollY,col=[0,0];
 const glow=document.createElement('canvas');glow.width=glow.height=64;{const g=glow.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);[[0,'rgba(255,252,214,1)'],[.1,'rgba(255,236,120,.95)'],[.28,'rgba(240,206,70,.35)'],[1,'rgba(240,206,70,0)']].forEach(q=>r.addColorStop(...q));g.fillStyle=r;g.fillRect(0,0,64,64)}
 function size(){const k=Math.min(devicePixelRatio,1.5);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);const w=document.querySelector('#work .wrap'),r=w.getBoundingClientRect(),q=getComputedStyle(w);col=[r.left+parseFloat(q.paddingLeft),r.right-parseFloat(q.paddingRight)];
   const n=W<700?12:Math.min(34,Math.round(W/46));P=Array.from({length:n},(_,i)=>P[i]||{x:Math.random()*W,y:Math.random()*H,s:.7+Math.random()*.6,p:Math.random()*7,v:.6+Math.random()*.8})}
-function draw(now){raf=0;const dt=Math.min(now-(last||now),60);last=now;const hb=hero.getBoundingClientRect().bottom;x.clearRect(0,0,W,H);if(!on())return;if(hb>=H){sy=scrollY;return}
+function draw(now){raf=0;const dt=Math.min(now-(last||now),60);last=now;const hb=hero.getBoundingClientRect().bottom;x.clearRect(0,0,W,H);if(!on()||col[0]<30)return;if(hb>=H){sy=scrollY;return}
   t+=dt*.001;const ds=scrollY-sy;sy=scrollY;const N=night();
   for(const a of P){a.y-=ds*.75;if(N){a.x+=(Math.sin(t*.5+a.p)*14+Math.sin(t*1.3+a.p*3)*8)*dt*.001;a.y+=(Math.cos(t*.42+a.p*2)*12-3)*dt*.001}else{a.x+=(16*a.v+Math.sin(t+a.p)*14)*dt*.001;a.y+=(20*a.v+Math.sin(t*1.7+a.p)*8)*dt*.001}
     if(a.x>W+20)a.x=-19;if(a.x<-20)a.x=W+19;if(a.y>H+20)a.y=-19;if(a.y<-20)a.y=H+19;
