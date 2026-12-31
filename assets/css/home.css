@@ -159,3 +159,18 @@ article:has(a.more:hover) h3{text-decoration:underline;text-decoration-thickness
 article a.more:focus-visible{outline:0}
 article a.more:focus-visible::after{outline:3px solid var(--action);outline-offset:8px}
 footer.end .fid .note1{margin-top:4px;font:400 1rem/1.5 var(--body,inherit)}
+@media(max-width:820px){header #nav{padding-top:16px}
+header #nav .drop{padding:0 0 12px;margin-bottom:12px}
+header #nav .drop::before,header #nav>a:not(.btn){font:600 1.5rem/1.2 var(--head);font-variation-settings:"SOFT" 100;letter-spacing:-.01em;color:var(--ink)}
+header #nav .drop::before{margin-bottom:8px}
+header #nav #cases a{padding:6px 0}
+header #nav #cases b{font-size:var(--t-body);line-height:1.35}
+header #nav #cases .quiet{line-height:1.4}
+header #nav>a:not(.btn){min-height:48px}
+header #nav .btn{font-size:var(--t-body);min-height:52px}}
+@media(max-width:900px){footer.end .fid p:not(.note1){font-size:1.5rem;line-height:1.2;margin-top:16px}
+footer.end .fid .note1{color:var(--quiet);margin-top:4px}
+.fnav h2{font:600 1.25rem/1.25 var(--head);font-variation-settings:"SOFT" 100;letter-spacing:-.01em;margin-bottom:6px}
+.fnav{gap:32px 24px}
+footer.end .fnav a{line-height:1.3}}
+@media(max-width:900px){header #nav .drop,.fend{border-color:light-dark(var(--edge),color-mix(in srgb,var(--quiet) 38%,transparent))}}
