@@ -98,8 +98,8 @@ function glow(){if(level>1||!rA)return;VT.uT.value=clock*.001;const pass=(src,ds
   for(const k of night()?[1,2.2,4]:[1,1.6]){pass(rA,rB,k,0);pass(rB,rA,0,k)}
   ren.setRenderTarget(null);quad.material=addM;addM.uniforms.t.value=rA.texture;ren.autoClear=false;ren.render(qs,qc);ren.autoClear=true}
 // the pet photos on the wall
-function photo(i,f){PH[i].then(m=>{const t=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;f(t);if(shown&&!playing)draw()})}
-let shown=false;
+function photo(i,f){PH[i].then(m=>{let t=PT[i];if(!t){t=PT[i]=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}f(t);if(shown&&!playing)draw()})}
+const PT=[];let shown=false;
 // moonlight: soft beams from a moon that stays out of view, up on the left
 const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM;uniform float uT,uR;
 float h(float p){return fract(sin(p*127.1)*43758.5);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
@@ -198,14 +198,14 @@ function tone(){ const n=night();A.setTheme(n?'night':'day');if(!scene)return;
   PL.uni.uL.value=n?.085:.05;PL.uni.uSI.value=n?.22:.45;PL.uni.uN.value=n?.55:0;lights.fill.intensity=n?4:0;lights.screen.intensity=n?4:0;
 }
 // ---------- bushes outside: the window is one floor up, so only their tops reach it ----------
-function garden(cx,cy,cz){ for(const b of bush){scene.remove(b);b.traverse(o=>o.isInstancedMesh&&o.dispose())}bush=[]; const L=openW>6,left=-cx/px,right=(hw-cx)/px,S=L?1.05:.55,X=openW/2+S,ground=-(hh-cy)/px,H=[];
+function garden(cx,cy,cz){ for(const b of bush){scene.remove(b);free(b)}bush=[]; const L=openW>6,left=-cx/px,right=(hw-cx)/px,S=L?1.05:.55,X=openW/2+S,ground=-(hh-cy)/px,H=[];
   hangMoon(L,left,right,cx);
   // each mound is x, top, radius. They stay beside and under the window, clear of the title
   const wide=right-X>2.6;
   const mounds=L?(wide?[[left-.2,-1.9,1.9],[left+1.5,-3.1,1.5],[left+2.6,-3.0,.95],[right+.2,-1.6,1.9],[right-1.5,-3.0,1.5],[right-2.6,-3.05,.95]]:[[left,-2.7,.95],[left+1.1,-3.0,.7],[right,-2.6,.95],[right-1.1,-3.0,.7]]):[[left-.22,-2.3,.56],[right+.22,-2.25,.56]];
   // carry them down to the ground so nothing floats; on a phone they hug the edges, beside the title
-  if(L){const R=wide?1.5:.95;for(let y=wide?-4.4:-3.6;y>ground-R;y-=R)mounds.push([left+(wide?.3:-.2),y,R],[right-(wide?.3:-.2),y,R])}
-  else for(let y=-3.05;y>ground+.3;y-=.55)mounds.push([left-.42,y,.46],[right+.42,y,.46]);
+  if(L){const R=wide?1.5:.95;for(let y=wide?-4.4:-3.6;y>ground-R&&mounds.length<40;y-=R)mounds.push([left+(wide?.3:-.2),y,R],[right-(wide?.3:-.2),y,R])}
+  else for(let y=-3.05;y>ground+.3&&mounds.length<60;y-=.55)mounds.push([left-.42,y,.46],[right+.42,y,.46]);
   // keep every mound off the title, whatever its width
   const rg=document.createRange();const tr=['h1','.sub'].map(q=>{rg.selectNodeContents(hero.querySelector(q));return rg.getBoundingClientRect()}).reduce((a,b)=>({left:Math.min(a.left,b.left),right:Math.max(a.right,b.right)})),hl=hero.getBoundingClientRect().left,near=cz/(cz-1.6);
   if(L)for(const m of mounds){const lim=(m[0]<0?tr.left-hl-cx:tr.right-hl-cx)/px/near,e=m[2]*1.72+(wide?.2:.32);m[0]=m[0]<0?Math.min(m[0],lim-e):Math.max(m[0],lim+e)}
@@ -213,7 +213,7 @@ function garden(cx,cy,cz){ for(const b of bush){scene.remove(b);b.traverse(o=>o.
   // some fireflies wander over the wall, but never in front of the window
   for(let i=0;i<(L?14:7);i++){const a=rnd(i+61),b=rnd(i+83),sd=i%2?1:-1;H.push(L?[sd*(X+.7+a*(right-X-.4)),-2+b*5,.8]:[left+a*(right-left),i<4?2.55+b*.5:-2.75-b*.5,.8])}
   // ivy in its own pot at the right end. A few stems climb the wall and the frame, with uneven gaps between leaves
-  if(ivy){scene.remove(ivy);ivy.traverse(o=>o.isInstancedMesh?o.dispose():o.geometry&&o.geometry.dispose())}ivy=new T.Group();scene.add(ivy);
+  if(ivy){scene.remove(ivy);free(ivy)}ivy=new T.Group();scene.add(ivy);
   {const Y=2.22,onWall=L&&right-X>1.5,q=L?1:.62,bx=onWall?X+.86:Math.min(X+(L?.02:.1),right-.2),by=onWall?-1.75:-Y,bz=onWall?.46:.5,h=.5*q,R=.33*q,m=potM||(potM=clay('#c9785a',.88,{bumpMap:TX.fine,bumpScale:.8})),br=brassM||(brassM=clay('#4a4350',.5,{metalness:.6}));
     const add=(g,mt,x,y,z,rx=0,rz=0)=>{const o=new T.Mesh(g,mt);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;ivy.add(o)};
     add(new T.CylinderGeometry(R,R*.74,h,36),m,bx,by+h/2,bz);add(new T.CylinderGeometry(R*1.12,R*1.08,h*.24,36),m,bx,by+h*.92,bz);add(new T.CylinderGeometry(R*.98,R*.98,.02,24),clay('#4c3a33',1),bx,by+h*1.045,bz);
@@ -231,15 +231,19 @@ function garden(cx,cy,cz){ for(const b of bush){scene.remove(b);b.traverse(o=>o.
     if(onWall&&right-X>2.4)stem([[bx+.24,top+1.6],[bx+.62,top+2.0],[bx+.82,top+2.6],[bx+1.25,top+2.9]],7,.24,.13,.2,.015);
     PL.sticks(PT,ivy);PL.place('ivy',IV,ivy,{w:.32})}
   // fireflies: a warm core with a soft halo. Each one breathes at its own pace
-  if(flies)scene.remove(flies);flies=new T.Group();flies.visible=night();H.forEach(h=>{const a=new T.Sprite(fm[0].clone()),b=new T.Sprite(fm[1].clone());a.scale.setScalar(L?.62:.44);b.scale.setScalar(L?.1:.075);b.layers.enable(1);const g=new T.Group();g.add(a,b);g.userData.h=h;flies.add(g)});scene.add(flies)}
+  if(flies){scene.remove(flies);flies.traverse(o=>o.material&&o.material.dispose())}flies=new T.Group();flies.visible=night();H.forEach(h=>{const a=new T.Sprite(fm[0].clone()),b=new T.Sprite(fm[1].clone());a.scale.setScalar(L?.62:.44);b.scale.setScalar(L?.1:.075);b.layers.enable(1);const g=new T.Group();g.add(a,b);g.userData.h=h;flies.add(g)});scene.add(flies)}
 let potM=null,brassM=null;
 const fm=ren&&['#e8d25a','#fffbd0'].map(color=>new T.SpriteMaterial({map:glowT,color,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}));
 // ---------- fit the 3D window exactly to its place in the layout ----------
 const FOV=36,ANGLE={low:7,mid:13,high:20};let UP=2.5,tilt='mid',view=null,hw=0,hh=0,px=1;const anchor=ren&&new T.Vector3();
-let was='';function fit(){ if(!ren)return; const h=hero.getBoundingClientRect(),s=stage.getBoundingClientRect(),w=s.width<520?4.16:8.56,now=[h.width,h.height,s.left-h.left,s.top-h.top,s.width,s.height,devicePixelRatio].map(v=>v.toFixed(1)).join();if(now===was)return;was=now;if(w!==openW)build(w);
+let was='';function fit(){ if(!ren)return; const h=hero.getBoundingClientRect(),s=stage.getBoundingClientRect(),w=s.width<520?4.16:8.56,now=[h.width,h.height,s.left-h.left,s.top-h.top,s.width,s.height,devicePixelRatio].map(v=>v.toFixed(1)).join();if(s.width<200||h.height<200)return;if(now===was)return;was=now;const old=scene;if(w!==openW)build(w);
   hw=h.width;hh=h.height;const cx=s.left-h.left+s.width/2,cy=s.top-h.top+s.height*.485,FW=2*Math.max(cx,hw-cx),FH=2*Math.max(cy,hh-cy);
   px=s.width/(w+2.7);cam=new T.PerspectiveCamera(FOV,FW/FH,1,90);view=[FW,FH,FW/2-cx,FH/2-cy];cam.position.z=FH/px/2/Math.tan(FOV*Math.PI/360);{const c=lights.sun.shadow.camera,e=hw/px/2+3;Object.assign(c,{left:-e,right:e,top:9,bottom:-(hh/px)});c.updateProjectionMatrix()}UP=Math.tan(ANGLE[tilt]*Math.PI/180)*cam.position.z;garden(cx,cy,cam.position.z);
-  ren.setPixelRatio(dots());ren.setSize(hw,hh,false);glowSize();ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;if(shown)draw();}
+  ren.setPixelRatio(dots());ren.setSize(hw,hh,false);glowSize();ren.shadowMap.enabled=true;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;if(old&&old!==scene)stale.push(old);if(shown)draw()}
+let stale=[];
+// give back the memory of anything taken out of the scene, except what the new scene still uses
+function free(o){o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry)m.geometry.dispose()})}
+function clear(old){const keep=new Set(),pics=new Set([envT]);scene.traverse(o=>{if(o.material){keep.add(o.material);for(const v of Object.values(o.material))if(v&&v.isTexture)pics.add(v)}});old.traverse(o=>{if(o.isLight)o.dispose();if(o.material&&!keep.has(o.material)){for(const v of Object.values(o.material))if(v&&v.isTexture&&!pics.has(v))v.dispose();o.material.dispose()}});free(old)}
 // Sharpness comes first: phones always get every dot they can show (up to 2 per point), and big screens stay under about 3.6 million dots.
 function dots(){const full=Math.min(devicePixelRatio,hw<700?2:1.75,Math.max(1,Math.sqrt(3.6e6/(hw*hh))));return level>1?Math.min(full,hw<700?1.75:1.25):full}
 
@@ -297,12 +301,16 @@ new MutationObserver(()=>{tone();draw()}).observe(root,{attributes:true,attribut
 // build the scene, let the graphics card get ready in the background, then show it
 await document.fonts.ready;await rest();fit();await rest();
 const warm=(o,c,t)=>{ren.setRenderTarget(t);const p=ren.compileAsync(o,c,o===qs?null:scene);ren.setRenderTarget(null);return p};
-{const jobs=[warm(scene,cam,null)],glowing=[];cam.layers.set(1);scene.traverse(o=>{if(o.material&&o.layers.isEnabled(1))glowing.push(o)});for(const o of glowing)jobs.push(warm(o,cam,rA));cam.layers.set(0);
+const prepare=()=>{const jobs=[warm(scene,cam,null)],glowing=[];cam.layers.set(1);scene.traverse(o=>{if(o.material&&o.layers.isEnabled(1))glowing.push(o)});for(const o of glowing)jobs.push(warm(o,cam,rA));cam.layers.set(0);
  quad.material=blurM;jobs.push(warm(qs,qc,rA));quad.material=addM;jobs.push(warm(qs,qc,null));
- await Promise.all([...jobs,Promise.race([Promise.all(PH),new Promise(k=>setTimeout(k,2500))])])}
+ return Promise.all([...jobs,Promise.race([Promise.all(PH),new Promise(k=>setTimeout(k,2500))])])};await prepare();
 await rest();ready=true;draw();await rest();shown=true;born=performance.now();A.render();hero.classList.add('live');draw();
-const ro=new ResizeObserver(fit);ro.observe(hero);label();go();
-window.__room={state:()=>({playing,count,level,still,dots:ren?.getPixelRatio(),calls:ren?.info.render.calls,tris:ren?.info.render.triangles,flying:!!fly,gust:!!g,wind,look})};
+// while the size is changing, the still picture stands in. The scene is rebuilt once, when the size settles
+let wait=0;const settle=()=>{const h=hero.getBoundingClientRect(),k=h.width.toFixed(1)+h.height.toFixed(1)+devicePixelRatio;if(k===settle.k)return;settle.k=k;if(!settle.on){settle.on=true;fit();return}ready=shown=false;hero.classList.remove('live');clearTimeout(wait);wait=setTimeout(async()=>{if(lost)return;const turn=++settle.n;ready=shown=false;if(stage.clientWidth<200)return;fit();await prepare();if(turn!==settle.n||lost)return;
+  ready=shown=true;ren.shadowMap.needsUpdate=true;draw();stale.forEach(clear);stale=[];slow=frames=0;if(stage.clientWidth>=200)hero.classList.add('live');go()},180)};settle.n=0;
+let lost=false;cv.addEventListener('webglcontextlost',()=>{lost=true;still=true;hero.classList.remove('live')});   // if the graphics card gives up, keep the still picture
+const ro=new ResizeObserver(settle);ro.observe(hero);label();go();
+window.__room={state:()=>({playing,count,level,still,mem:ren&&{...ren.info.memory,programs:ren.info.programs.length},dots:ren?.getPixelRatio(),calls:ren?.info.render.calls,tris:ren?.info.render.triangles,flying:!!fly,gust:!!g,wind,look})};
 };
 const start=()=>window.requestIdleCallback?requestIdleCallback(boot,{timeout:600}):setTimeout(boot,60);
 if(document.readyState==='complete')start();else addEventListener('load',start);
