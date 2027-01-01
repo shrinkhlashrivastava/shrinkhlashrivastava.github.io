@@ -208,7 +208,7 @@ function garden(cx,cy,cz){ for(const b of bush){scene.remove(b);free(b)}bush=[];
   else for(let y=-3.05;y>ground+.3&&mounds.length<60;y-=.55)mounds.push([left-.42,y,.46],[right+.42,y,.46]);
   // keep every mound off the title, whatever its width
   const rg=document.createRange();const tr=['h1','.sub'].map(q=>{rg.selectNodeContents(hero.querySelector(q));return rg.getBoundingClientRect()}).reduce((a,b)=>({left:Math.min(a.left,b.left),right:Math.max(a.right,b.right)})),hl=hero.getBoundingClientRect().left,near=cz/(cz-1.6);
-  if(L)for(const m of mounds){const lim=(m[0]<0?tr.left-hl-cx:tr.right-hl-cx)/px/near,e=m[2]*1.72+(wide?.2:.32);m[0]=m[0]<0?Math.min(m[0],lim-e):Math.max(m[0],lim+e)}
+  if(L)for(const m of mounds){const lim=(m[0]<0?tr.left-hl-cx:tr.right-hl-cx)/px/near,e=m[2]*1.72+(wide?m[0]<0?.55:.95:.5);m[0]=m[0]<0?Math.min(m[0],lim-e):Math.max(m[0],lim+e)}
   mounds.forEach(([x,top,R],k)=>{const g=new T.Group(),y=top-R,z=.75;g.position.set(x,y,z);const b=PL.shrub(R,k+1,{full:L&&k<6,bloom:L?(k===1||k===4?.17:k===2||k===5?.12:.03):.1});b.position.y=R*.02;g.add(b);scene.add(g);bush.push(g);if(top>-3.3)for(let i=0;i<(L?6:5);i++)H.push([x+(rnd(i+k*7)-.5)*R*2.6,top+(rnd(i*3+k)-.2)*2,1.6+rnd(i+k)])});
   // some fireflies wander over the wall, but never in front of the window
   for(let i=0;i<(L?14:7);i++){const a=rnd(i+61),b=rnd(i+83),sd=i%2?1:-1;H.push(L?[sd*(X+.7+a*(right-X-.4)),-2+b*5,.8]:[left+a*(right-left),i<4?2.55+b*.5:-2.75-b*.5,.8])}

@@ -30,7 +30,7 @@ main a:not(.btn){color:var(--action);font-weight:700;text-decoration:underline}
 .section,.case-hero,.about-hero{padding-block:clamp(56px,7vw,96px);border:0}.case-hero,.about-hero{padding-top:clamp(36px,5vw,64px)}
 .section.soft,.section.lav,.section.green,.section.pink{background:var(--sheet);--paper:var(--wall)}
 .btn,button.btn{font:700 var(--t-small)/1 var(--text);min-height:48px;padding:0 24px;border:2px solid var(--ink);color:var(--ink);background:none}
-.btn:hover{transform:none;box-shadow:none;text-decoration:underline;text-underline-offset:4px}.btn.primary{background:var(--action);border-color:var(--action);color:var(--button-text)}
+.btn:hover{transform:none;box-shadow:none}.btn.primary{background:var(--action);border-color:var(--action);color:var(--button-text)}.btn.primary:hover{background:color-mix(in srgb,var(--action) 80%,var(--ink));border-color:color-mix(in srgb,var(--action) 80%,var(--ink));color:var(--button-text)}
 
 /* pictures sit in the homepage's window frame */
 .frame,.plate,.case-hero-visual,.about-portrait,.story-visual.has-image,.phone-stage,.shot-panel{background:var(--trim);padding:12px;border:0;border-radius:4px;box-shadow:var(--lift);overflow:visible;min-height:0}
@@ -106,3 +106,6 @@ main #contact a:not(.btn){color:inherit}
 @media(min-width:600px) and (max-width:900px){.inner-page .about-hero-grid{grid-template-columns:clamp(200px,32vw,280px) minmax(0,1fr);gap:clamp(32px,6vw,56px)}.inner-page .about-portrait{width:auto;aspect-ratio:3/4}}
 @media(max-width:599px){.inner-page .about-portrait{width:auto;margin-inline:12px;aspect-ratio:1}.inner-page .about-portrait img{object-position:50% 40%}}
 @media(min-width:440px) and (max-width:599px){.inner-page .about-portrait{aspect-ratio:4/3}}
+
+/* the way on to the next case study */
+main .next{padding-block:clamp(40px,5vw,64px);background:var(--wall)}main .next a{display:grid;gap:4px;padding:24px 0;border-block:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:400}main .next b{font:600 var(--t-title)/1.16 var(--head);font-variation-settings:"SOFT" 100;color:var(--action)}main .next a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}

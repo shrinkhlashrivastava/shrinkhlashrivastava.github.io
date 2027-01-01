@@ -1,7 +1,7 @@
 /* Copied from the homepage by build.py. Do not edit here. */
 footer.end .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:16px 32px;font-size:var(--t-small);color:var(--quiet)}
 footer.end a{min-height:44px;display:inline-flex;align-items:center}
-:root{color-scheme:light dark;--head:"Fraunces",Georgia,serif;--text:"Nunito Sans",system-ui,sans-serif;--g1:#FB8A8C;--g2:#BB88B0;--g3:#9286C7;--g5:#A2C6A9;--wall:light-dark(#EDE7F8,#28233A);--sheet:light-dark(#FAF8FE,#322C46);--sky:light-dark(#D9E6F6,#1F2A40);--board:light-dark(#CDBFE8,#3D3557);--trim:light-dark(#FFFFFF,#4B4366);--ink:light-dark(#241F33,#F1EDF8);--quiet:light-dark(#574F68,#CFC7DD);--action:light-dark(#5A459F,#CABBE9);--button-text:light-dark(#FFFFFF,#241F33);--note-lilac:light-dark(#F1EBFC,#4D4469);--note-blue:light-dark(#E1ECFA,#35496A);--note-rose:light-dark(#FBE6EA,#5A4063);--edge:light-dark(#B3A3D3,#191527);--t-display:clamp(2.375rem,4.4vw,3.75rem);--t-title:clamp(1.75rem,3.1vw,2.5rem);--t-head:1.5rem;--t-body:1.125rem;--t-small:1rem;}
+:root{color-scheme:light dark;--head:"Fraunces",Georgia,serif;--text:"Nunito Sans",system-ui,sans-serif;--g1:light-dark(#C5595E,#FB8A8C);--g2:light-dark(#A16B96,#BB88B0);--g3:light-dark(#8175B5,#9286C7);--g5:light-dark(#569064,#A2C6A9);--wall:light-dark(#EDE7F8,#28233A);--sheet:light-dark(#FAF8FE,#322C46);--sky:light-dark(#D9E6F6,#1F2A40);--board:light-dark(#CDBFE8,#3D3557);--trim:light-dark(#FFFFFF,#4B4366);--ink:light-dark(#241F33,#F1EDF8);--quiet:light-dark(#574F68,#CFC7DD);--action:light-dark(#5A459F,#CABBE9);--button-text:light-dark(#FFFFFF,#241F33);--note-lilac:light-dark(#F1EBFC,#4D4469);--note-blue:light-dark(#E1ECFA,#35496A);--note-rose:light-dark(#FBE6EA,#5A4063);--edge:light-dark(#B3A3D3,#191527);--t-display:clamp(2.375rem,4.4vw,3.75rem);--t-title:clamp(1.75rem,3.1vw,2.5rem);--t-head:1.5rem;--t-body:1.125rem;--t-small:1rem;}
 :root[data-mode=light]{color-scheme:light!important}
 :root[data-mode=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
@@ -174,3 +174,8 @@ footer.end .fid .note1{color:var(--quiet);margin-top:4px}
 .fnav{gap:32px 24px}
 footer.end .fnav a{line-height:1.3}}
 @media(max-width:900px){header #nav .drop,.fend{border-color:light-dark(var(--edge),color-mix(in srgb,var(--quiet) 38%,transparent))}}
+.btn:hover,nav a.btn:hover{text-decoration:none;background:color-mix(in srgb,currentColor 12%,transparent)}
+.btn.p:hover,nav a.btn.p:hover{background:color-mix(in srgb,var(--action) 80%,var(--ink));border-color:color-mix(in srgb,var(--action) 80%,var(--ink))}
+.btn:active,nav a.btn:active{transform:translateY(1px)}
+footer.end .fnav h2 a{text-decoration:none;min-height:0;padding-block:10px;margin-block:-10px}
+footer.end .fnav h2 a:hover{text-decoration:underline}
