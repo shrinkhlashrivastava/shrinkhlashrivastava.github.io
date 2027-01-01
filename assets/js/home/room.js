@@ -107,16 +107,24 @@ const leafT=ren&&tex(1024,640,(x,w,h)=>{let k=7;const r=()=>(k=k*16807%214748364
   const branch=(X,Y,a,n,s,bend)=>{for(let i=0;i<n;i++){const d=34*s*1.5,t=1-i/n*.55,X1=X+Math.cos(a)*d,Y1=Y+Math.sin(a)*d;x.lineWidth=5*s*t;x.beginPath();x.moveTo(X,Y);x.lineTo(X1,Y1);x.stroke();X=X1;Y=Y1;a+=bend+(r()-.5)*.12;
     if(i>0)for(const q of[-1,1])if(r()>.16)leaf(X,Y,a+q*(.75+r()*.5),s*t*(.75+r()*.4))}leaf(X,Y,a,s*.5)};
   branch(40,-50,.95,9,.95,-.05);branch(300,-60,1.15,7,.8,-.07);branch(-50,170,.35,8,.85,.03);branch(560,-60,1.35,5,.7,-.1)},{data:1});
+const SOFT=`float soft(vec2 q,float e){float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt((float(i)+.5)/12.)*e;s+=texture2D(uL,q+vec2(cos(a),sin(a)*1.6)*r,1.5).r;}return s/12.*smoothstep(0.,.05,q.y)*smoothstep(1.,.95,q.x);}`;   // a shadow with a soft edge
 const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12},uL:{value:leafT}},transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthWrite:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM,uB;uniform float uT,uR;uniform sampler2D uL;
-float soft(vec2 q,float e){float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt((float(i)+.5)/12.)*e;s+=texture2D(uL,q+vec2(cos(a),sin(a)*1.6)*r,1.5).r;}return s/12.*smoothstep(0.,.05,q.y)*smoothstep(1.,.95,q.x);}   // the shadow's soft edge
+${SOFT}
 void main(){vec2 d=(w.xy-uM.xy)/uR,o=abs(w.xy)-uB.xy;if(max(o.x,o.y)<0.)discard;
  vec2 q=vec2(d.x,1.+d.y*1.6);q+=vec2(sin(uT*.5+q.y*3.),cos(uT*.37+q.x*4.))*.005*(1.3-q.y);
  float lit=(1.-soft(q,.007)*.72)*(1.-soft(q*vec2(.8,.84)+vec2(.07,.13),.022)*.4),glow=exp(-dot(d*vec2(1.35,1.8),d*vec2(1.35,1.8)));
  vec3 c=vec3(.56,.66,1.)*glow*lit*.15;c=max(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.,0.);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`});   // its own opacity, like the glow above
-let beams=null;
-function hangMoon(L,left,right,cx){if(beams){scene.remove(beams);beams.geometry.dispose()}
+// by day the same tree stands on the other side: faint leaf shadows from the right, kept away from the headline
+const leafM=ren&&new T.ShaderMaterial({uniforms:beamM.uniforms,transparent:true,depthWrite:false,vertexShader:beamM.vertexShader,fragmentShader:`varying vec3 w;uniform vec3 uM,uB;uniform float uT,uR;uniform sampler2D uL;
+${SOFT}
+void main(){vec2 d=vec2(uM.z-w.x,w.y-uM.y)/uR,o=abs(w.xy)-uB.xy;if(max(o.x,o.y)<0.)discard;
+ vec2 q=vec2(d.x,1.+d.y*1.6);q+=vec2(sin(uT*.5+q.y*3.),cos(uT*.37+q.x*4.))*.005*(1.3-q.y);
+ float s=soft(q,.007)*.75+soft(q*vec2(.8,.84)+vec2(.07,.13),.022)*.4,fade=exp(-dot(d*vec2(1.5,1.7),d*vec2(1.5,1.7)));
+ gl_FragColor=vec4(.42,.345,.66,s*fade*.16);}`});
+let beams=null,leaves=null;
+function hangMoon(L,left,right,cx){if(beams){scene.remove(beams,leaves);beams.geometry.dispose()}
   const x=left,y=L?5:4.4;
-  const W=right-left+6;beams=new T.Mesh(new T.PlaneGeometry(W,22),beamM);beams.position.set((left+right)/2,-3,.01);beams.renderOrder=-1;scene.add(beams);beamM.uniforms.uM.value.set(x,y,0);beamM.uniforms.uR.value=L?13:7;beams.visible=night()}
+  const W=right-left+6;beams=new T.Mesh(new T.PlaneGeometry(W,22),beamM);beams.position.set((left+right)/2,-3,.01);beams.renderOrder=-1;scene.add(beams);beamM.uniforms.uM.value.set(x,y,right);beamM.uniforms.uR.value=L?13:7;beams.visible=night();leaves=new T.Mesh(beams.geometry,leafM);leaves.position.copy(beams.position);leaves.renderOrder=-1;leaves.visible=!night();scene.add(leaves)}
 function build(w){
   openW=w; glows.length=0; scene=new T.Scene();scene.environment=envT; room=new T.Group(); scene.add(room);
   const S=w>6?1.05:.55, X=w/2+S, Y=2.22, M={timber:clay('#b98760',.95,{map:TX.woodH,bumpMap:TX.woodHb,bumpScale:1.2,roughnessMap:TX.woodHb}),timberV:clay('#b98760',.95,{map:TX.woodV,bumpMap:TX.woodVb,bumpScale:1.2,roughnessMap:TX.woodVb}),desk:clay('#d3a57a',.85,{map:TX.desk,roughnessMap:TX.woodHb,bumpMap:TX.woodHb,bumpScale:.5}),oak:clay('#d9a876',.6,{map:TX.woodH}),walnut:clay('#8a5a3c',.55,{map:TX.woodH}),
@@ -199,7 +207,7 @@ function build(w){
 }
 function tone(){ const n=night();A.setTheme(n?'night':'day');if(!scene)return;
   lights.hemi.color.set(n?'#8b95e0':'#ffffff');lights.hemi.groundColor.set(n?'#3a3166':'#e2cfc4');
-  lights.hemi.intensity=n?.62:1.55;lights.sun.intensity=n?1.6:2.5;lights.sun.color.set(n?'#a9bcff':'#fff0d6');lights.wallShade.color.set(n?'#07050f':'#5A459F');lights.wallShade.opacity=n?.42:.16;if(beams)beams.visible=n;scene.environmentIntensity=n?.12:.42;
+  lights.hemi.intensity=n?.62:1.55;lights.sun.intensity=n?1.6:2.5;lights.sun.color.set(n?'#a9bcff':'#fff0d6');lights.wallShade.color.set(n?'#07050f':'#5A459F');lights.wallShade.opacity=n?.42:.16;if(beams){beams.visible=n;leaves.visible=!n}scene.environmentIntensity=n?.12:.42;
   LU.uE.value=n?1.05:.32;LU.uFC.value.set('#ffbf86').multiplyScalar(n?2.3:.5);lights.table.intensity=n?9:0;lights.table.shadow.needsUpdate=true;VT.uDay.value=n?0:1;for(const p of lights.sconce)p.intensity=n?1.6:0;
   if(flies)flies.visible=n;for(const g of glows)g[0].material.opacity=level>1?(n?g[1]:g[1]*.12):n?g[1]*.3:0;fogM.uniforms.uL1.value.set(n?'#ffd9ae':'#ffffff');fogM.uniforms.uL2.value.set(n?'#8d76a8':'#e9d3da');
   PL.uni.uL.value=n?.085:.05;PL.uni.uSI.value=n?.22:.45;PL.uni.uN.value=n?.55:0;lights.fill.intensity=n?4:0;lights.screen.intensity=n?4:0;
