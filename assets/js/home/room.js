@@ -101,22 +101,22 @@ function glow(){if(level>1||!rA)return;VT.uT.value=clock*.001;const pass=(src,ds
 // the pet photos on the wall
 function photo(i,f){PH[i].then(m=>{let t=PT[i];if(!t){t=PT[i]=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}f(t);if(shown&&!playing)draw()})}
 const PT=[];let shown=false;
-// moonlight: the moon is far away, up on the left and out of view, so its light comes in parallel. It is broken by leaves we don't see and shows in thin, slowly moving mist in front of the house
-const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM,uB;uniform float uT,uR;
-float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h(i),h(i+e.yxx),f.x),mix(h(i+e.xyx),h(i+e.yyx),f.x),f.y),mix(mix(h(i+e.xxy),h(i+e.yxy),f.x),mix(h(i+e.xyy),h(i+e.yyy),f.x),f.y),f.z);}
-const vec3 L=vec3(.606,-.707,-.364),A=vec3(.759,.651,0.),B=vec3(.237,-.276,.931);   // the way the light travels, and two directions across it
-void main(){vec3 rd=normalize(w-cameraPosition);vec2 o=abs(w.xy)-uB.xy;float room=smoothstep(-.1,.5,max(o.x,o.y)),s=0.,g=uR/15.;
- float st=4.6/12./max(.3,-rd.z),j=h(vec3(gl_FragCoord.xy,1.));
- for(int i=0;i<12;i++){vec3 p=w-rd*(float(i)+j)*st,q=p-uM;float u=dot(q,A)/g,v=dot(q,B)/g,l=max(0.,dot(q,L))/g;
-  float leaf=n3(vec3(u*.62+uT*.012,v*.4,3.))*.68+n3(vec3(u*1.7,v*.9+uT*.02,9.))*.32;leaf=smoothstep(.36,.70,leaf+.09*exp(-u*u*.12));
-  float mist=.35+1.5*n3(vec3(p.xy*.42/g+vec2(-uT*.035,uT*.012),p.z*.5))*n3(vec3(p.xy*1.1/g-vec2(uT*.05,0.),p.z+4.));
-  s+=leaf*mist*exp(-u*u*.034-l*.115)*st;}
- gl_FragColor=vec4(vec3(.60,.72,1.)*s*.155*mix(.3,1.,room),1.);}`});
+// moonlight: a dim, even glow on the house wall from a moon that stays out of view, up on the left. No rays: you see it by the leaf shadows it throws, which sway a little
+const leafT=ren&&tex(1024,640,(x,w,h)=>{let k=7;const r=()=>(k=k*16807%2147483647)/2147483647;x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle=x.strokeStyle='#fff';x.lineCap='round';
+  const leaf=(X,Y,a,s)=>{x.save();x.translate(X,Y);x.rotate(a-Math.PI/2);x.scale(s,s);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-20,22,-22,60,0,100);x.bezierCurveTo(22,60,20,22,0,0);x.fill();x.restore()};
+  const branch=(X,Y,a,n,s,bend)=>{for(let i=0;i<n;i++){const d=34*s*1.5,t=1-i/n*.55,X1=X+Math.cos(a)*d,Y1=Y+Math.sin(a)*d;x.lineWidth=5*s*t;x.beginPath();x.moveTo(X,Y);x.lineTo(X1,Y1);x.stroke();X=X1;Y=Y1;a+=bend+(r()-.5)*.12;
+    if(i>0)for(const q of[-1,1])if(r()>.16)leaf(X,Y,a+q*(.75+r()*.5),s*t*(.75+r()*.4))}leaf(X,Y,a,s*.5)};
+  branch(40,-50,.95,9,.95,-.05);branch(300,-60,1.15,7,.8,-.07);branch(-50,170,.35,8,.85,.03);branch(560,-60,1.35,5,.7,-.1)},{data:1});
+const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12},uL:{value:leafT}},transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthWrite:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM,uB;uniform float uT,uR;uniform sampler2D uL;
+float soft(vec2 q,float e){float s=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=sqrt((float(i)+.5)/12.)*e;s+=texture2D(uL,q+vec2(cos(a),sin(a)*1.6)*r,1.5).r;}return s/12.*smoothstep(0.,.05,q.y)*smoothstep(1.,.95,q.x);}   // the shadow's soft edge
+void main(){vec2 d=(w.xy-uM.xy)/uR,o=abs(w.xy)-uB.xy;if(max(o.x,o.y)<0.)discard;
+ vec2 q=vec2(d.x,1.+d.y*1.6);q+=vec2(sin(uT*.5+q.y*3.),cos(uT*.37+q.x*4.))*.005*(1.3-q.y);
+ float lit=(1.-soft(q,.007)*.72)*(1.-soft(q*vec2(.8,.84)+vec2(.07,.13),.022)*.4),glow=exp(-dot(d*vec2(1.35,1.8),d*vec2(1.35,1.8)));
+ vec3 c=vec3(.56,.66,1.)*glow*lit*.15;c=max(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.,0.);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`});   // its own opacity, like the glow above
 let beams=null;
 function hangMoon(L,left,right,cx){if(beams){scene.remove(beams);beams.geometry.dispose()}
-  const x=L?left+2.2:left+.6,y=L?6.2:5.2;
-  const W=right-left+6;beams=new T.Mesh(new T.PlaneGeometry(W,22),beamM);beams.position.set((left+right)/2,-3,.3);beams.layers.set(1);scene.add(beams);beamM.uniforms.uM.value.set(x,y,0);beamM.uniforms.uR.value=L?15:8;beams.visible=night()}
+  const x=left,y=L?5:4.4;
+  const W=right-left+6;beams=new T.Mesh(new T.PlaneGeometry(W,22),beamM);beams.position.set((left+right)/2,-3,.01);beams.renderOrder=-1;scene.add(beams);beamM.uniforms.uM.value.set(x,y,0);beamM.uniforms.uR.value=L?13:7;beams.visible=night()}
 function build(w){
   openW=w; glows.length=0; scene=new T.Scene();scene.environment=envT; room=new T.Group(); scene.add(room);
   const S=w>6?1.05:.55, X=w/2+S, Y=2.22, M={timber:clay('#b98760',.95,{map:TX.woodH,bumpMap:TX.woodHb,bumpScale:1.2,roughnessMap:TX.woodHb}),timberV:clay('#b98760',.95,{map:TX.woodV,bumpMap:TX.woodVb,bumpScale:1.2,roughnessMap:TX.woodVb}),desk:clay('#d3a57a',.85,{map:TX.desk,roughnessMap:TX.woodHb,bumpMap:TX.woodHb,bumpScale:.5}),oak:clay('#d9a876',.6,{map:TX.woodH}),walnut:clay('#8a5a3c',.55,{map:TX.woodH}),
