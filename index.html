@@ -132,8 +132,6 @@ article:has(a.more){position:relative}article a.more::after{content:"";position:
 footer.end .fid .note1{margin-top:4px;font:400 1rem/1.5 var(--body,inherit)}
 #notes{padding-top:clamp(56px,7vw,96px)!important}
 
-/* the house wall: painted plaster, one small repeating picture, fading into the page before the projects */
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--wall) url(/assets/images/home/plaster.webp) 50% 0/1200px;background-blend-mode:hard-light;opacity:var(--plaster);-webkit-mask:linear-gradient(#000 50%,rgb(0 0 0/.45) 68%,transparent 96%);mask:linear-gradient(#000 50%,rgb(0 0 0/.45) 68%,transparent 96%)}.hero{--plaster:.3}@media(prefers-color-scheme:dark){:root:not([data-mode=light]) .hero{--plaster:.27}}:root[data-mode=dark] .hero{--plaster:.27}
 .hero canvas{-webkit-mask:linear-gradient(#000 calc(100% - 190px),transparent calc(100% - 6px));mask:linear-gradient(#000 calc(100% - 190px),transparent calc(100% - 6px))}
 .pane>img[src^="card-"]{object-fit:cover;object-position:50% 100%}
 .pane:has(>.steps){container-type:inline-size}

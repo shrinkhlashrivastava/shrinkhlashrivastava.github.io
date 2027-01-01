@@ -101,15 +101,21 @@ function glow(){if(level>1||!rA)return;VT.uT.value=clock*.001;const pass=(src,ds
 // the pet photos on the wall
 function photo(i,f){PH[i].then(m=>{let t=PT[i];if(!t){t=PT[i]=new T.CanvasTexture(m);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}f(t);if(shown&&!playing)draw()})}
 const PT=[];let shown=false;
-// moonlight: soft beams from a moon that stays out of view, up on the left
-const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM;uniform float uT,uR;
-float h(float p){return fract(sin(p*127.1)*43758.5);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
-void main(){vec2 d=w.xy-uM.xy;float l=length(d),a=atan(d.y,d.x),ray=n1(a*9.+uT*.03)*.6+n1(a*23.-uT*.045)*.4;ray=smoothstep(.36,.86,ray);
- float aim=smoothstep(1.25,.15,abs(a+.62)),fall=exp(-l/uR*2.3)*smoothstep(.3,1.6,l);
- gl_FragColor=vec4(vec3(.50,.60,1.)*(ray*aim*fall*.34+exp(-l*.3)*.05),1.);}`});
+// moonlight: the moon is far away, up on the left and out of view, so its light comes in parallel. It is broken by leaves we don't see and shows in thin, slowly moving mist in front of the house
+const beamM=ren&&new T.ShaderMaterial({uniforms:{...VT,uM:{value:new T.Vector3()},uR:{value:12}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform vec3 uM,uB;uniform float uT,uR;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h(i),h(i+e.yxx),f.x),mix(h(i+e.xyx),h(i+e.yyx),f.x),f.y),mix(mix(h(i+e.xxy),h(i+e.yxy),f.x),mix(h(i+e.xyy),h(i+e.yyy),f.x),f.y),f.z);}
+const vec3 L=vec3(.606,-.707,-.364),A=vec3(.759,.651,0.),B=vec3(.237,-.276,.931);   // the way the light travels, and two directions across it
+void main(){vec3 rd=normalize(w-cameraPosition);vec2 o=abs(w.xy)-uB.xy;float room=smoothstep(-.1,.5,max(o.x,o.y)),s=0.,g=uR/15.;
+ float st=4.6/12./max(.3,-rd.z),j=h(vec3(gl_FragCoord.xy,1.));
+ for(int i=0;i<12;i++){vec3 p=w-rd*(float(i)+j)*st,q=p-uM;float u=dot(q,A)/g,v=dot(q,B)/g,l=max(0.,dot(q,L))/g;
+  float leaf=n3(vec3(u*.62+uT*.012,v*.4,3.))*.68+n3(vec3(u*1.7,v*.9+uT*.02,9.))*.32;leaf=smoothstep(.36,.70,leaf+.09*exp(-u*u*.12));
+  float mist=.35+1.5*n3(vec3(p.xy*.42/g+vec2(-uT*.035,uT*.012),p.z*.5))*n3(vec3(p.xy*1.1/g-vec2(uT*.05,0.),p.z+4.));
+  s+=leaf*mist*exp(-u*u*.034-l*.115)*st;}
+ gl_FragColor=vec4(vec3(.60,.72,1.)*s*.155*mix(.3,1.,room),1.);}`});
 let beams=null;
 function hangMoon(L,left,right,cx){if(beams){scene.remove(beams);beams.geometry.dispose()}
-  const x=L?left+.6:left-.3,y=L?5.2:4.6;
+  const x=L?left+2.2:left+.6,y=L?6.2:5.2;
   const W=right-left+6;beams=new T.Mesh(new T.PlaneGeometry(W,22),beamM);beams.position.set((left+right)/2,-3,.3);beams.layers.set(1);scene.add(beams);beamM.uniforms.uM.value.set(x,y,0);beamM.uniforms.uR.value=L?15:8;beams.visible=night()}
 function build(w){
   openW=w; glows.length=0; scene=new T.Scene();scene.environment=envT; room=new T.Group(); scene.add(room);
