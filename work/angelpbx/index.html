@@ -241,7 +241,7 @@
         <div class="eyebrow">03 · Benchmark</div>
         <h2 class="section-title">Then I studied how the market solves the same job</h2>
       </div>
-      <div class="copy"><p>I went through Vonage AI Studio and RingCentral’s RingCX IVR builder, using their product screens and documentation. I wasn’t looking for features to copy. I wanted the patterns both had settled on, because those are what admins would expect.</p></div>
+      <div class="copy"><p>I went through Vonage AI Studio and RingCentral’s RingCX IVR builder, using their product screens and documentation. I wasn’t looking for features to copy. I wanted the patterns both had settled on, because those are what admins would expect (Jakob’s Law).</p></div>
     </div>
     <div class="patterns">
       <div class="pattern">
@@ -388,7 +388,7 @@
     <div class="stack">
       <div class="step-n">Build</div>
       <h3 class="sub-title">A toolbar with a way back</h3>
-      <div class="copy"><p>Undo and redo, zoom, auto layout, version history and publish sit in one toolbar. Version history records who changed what, with a summary of nodes and connections added or removed.</p></div>
+      <div class="copy"><p>Undo and redo, zoom, auto layout, version history and publish sit in one toolbar. Undo and version restore give admins a way back from mistakes (user control and freedom). Version history records who changed what, with a summary of nodes and connections added or removed.</p></div>
       <figure>
         <div class="frame"><img class="zoom" src="/assets/images/angelpbx/core-toolbar.jpg" loading="lazy" width="1440" height="150" alt="Annotated Core IVR toolbar: undo, redo, zoom out, zoom in, reset view, View History, Auto Layout and Publish."></div>
         <figcaption>Handoff annotation for developers, naming each toolbar control.</figcaption>
@@ -403,7 +403,7 @@
     <div class="stack">
       <div class="step-n">Configure</div>
       <h3 class="sub-title">Settings open beside the flow, not instead of it</h3>
-      <div class="copy"><p>Selecting a node opens its settings in a panel on the right, so the flow stays visible. For handoff I specified that the panel’s header and footer stay fixed while the middle scrolls, so Save and Exit are always in reach.</p></div>
+      <div class="copy"><p>Selecting a node opens its settings in a panel on the right, so the flow stays visible and admins don’t have to remember it (recognition over recall). For handoff I specified that the panel’s header and footer stay fixed while the middle scrolls, so Save and Exit are always in reach.</p></div>
       <div class="two">
         <figure><div class="frame"><img class="zoom" src="/assets/images/angelpbx/core-config-a.jpg" loading="lazy" width="2000" height="1074" alt="Core IVR canvas with the Greeting configuration panel open at the top of its settings."></div><figcaption>Panel opens at the top: description, label, health status.</figcaption></figure>
         <figure><div class="frame"><img class="zoom" src="/assets/images/angelpbx/core-config-b.jpg" loading="lazy" width="2000" height="1074" alt="Same panel scrolled down to audio configuration, with the header and Save button still visible."></div><figcaption>Scrolled to audio: header and footer stay in place.</figcaption></figure>
@@ -440,7 +440,7 @@
         <h2 class="section-title">Show what’s broken before a caller hears it</h2>
       </div>
       <div class="copy">
-        <p>The audit’s most dangerous gap was silent failure: invalid steps saved without a word. I designed a health check that runs on every node, explains the problem in plain words, and tells the admin what the caller would experience.</p>
+        <p>The audit’s most dangerous gap was silent failure: invalid steps saved without a word. I designed a health check that runs on every node, explains the problem in plain words, and tells the admin what the caller would experience. The admin can always see what state the flow is in (visibility of system status).</p>
         <p>The idea started in Modern IVR and was one of the things that made it through the scope cut into Core. I designed the states and wrote the rules for each node type.</p>
       </div>
     </div>
